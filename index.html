@@ -1,0 +1,3775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#4f46e5">
+<title>TaskConnect - User & Freelancer Marketplace</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,Helvetica,sans-serif;
+background:#f5f7fb;
+color:#111827;
+min-height:100vh
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+:root{
+--primary:#4f46e5;
+--primary2:#7c3aed;
+--green:#059669;
+--red:#dc2626;
+--orange:#d97706;
+--border:#e5e7eb;
+--muted:#6b7280;
+--card:#fff;
+}
+
+#loading{
+position:fixed;
+inset:0;
+background:#fff;
+z-index:9999;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+gap:15px
+}
+.loader{
+width:45px;
+height:45px;
+border:4px solid #e5e7eb;
+border-top-color:var(--primary);
+border-radius:50%;
+animation:spin 1s linear infinite
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.btn{
+border:0;
+border-radius:11px;
+padding:11px 16px;
+font-weight:bold;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+gap:7px
+}
+.primary{
+background:linear-gradient(135deg,var(--primary),var(--primary2));
+color:#fff
+}
+.secondary{
+background:#eef2ff;
+color:#3730a3
+}
+.gray{
+background:#f3f4f6;
+color:#374151
+}
+.green{
+background:#d1fae5;
+color:#047857
+}
+.red{
+background:#fee2e2;
+color:#b91c1c
+}
+.full{width:100%}
+
+.card{
+background:#fff;
+border:1px solid var(--border);
+border-radius:18px;
+padding:18px;
+box-shadow:0 5px 20px rgba(0,0,0,.04)
+}
+
+#landing{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+background:
+radial-gradient(circle at 10% 10%,#ddd6fe,transparent 30%),
+radial-gradient(circle at 90% 90%,#bfdbfe,transparent 30%),
+#f5f7fb
+}
+
+.landing-card{
+width:min(850px,100%);
+background:rgba(255,255,255,.96);
+padding:35px;
+border-radius:28px;
+box-shadow:0 20px 60px rgba(0,0,0,.1)
+}
+
+.logo{
+width:48px;
+height:48px;
+border-radius:14px;
+background:linear-gradient(135deg,var(--primary),var(--primary2));
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:22px;
+font-weight:900
+}
+
+.brand{
+display:flex;
+align-items:center;
+gap:10px;
+font-size:24px;
+font-weight:900
+}
+
+.hero{
+text-align:center;
+padding:50px 10px 35px
+}
+.hero h1{
+font-size:clamp(35px,7vw,60px);
+line-height:1.05;
+margin-bottom:15px
+}
+.hero p{
+color:var(--muted);
+font-size:17px
+}
+
+.role-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px
+}
+.role{
+padding:28px;
+border:2px solid var(--border);
+border-radius:20px;
+background:#fff;
+text-align:left;
+transition:.2s
+}
+.role:hover{
+border-color:#818cf8;
+transform:translateY(-2px);
+box-shadow:0 10px 30px rgba(79,70,229,.12)
+}
+.role-icon{
+font-size:38px;
+margin-bottom:12px
+}
+.role h3{margin-bottom:7px}
+.role p{color:var(--muted);font-size:14px}
+
+.auth-page{
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:15px
+}
+.auth-card{
+width:min(700px,100%);
+background:white;
+border-radius:22px;
+padding:25px;
+box-shadow:0 15px 45px rgba(0,0,0,.08)
+}
+
+.form-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px
+}
+.form-group{
+display:flex;
+flex-direction:column;
+gap:6px
+}
+.form-group.full{grid-column:1/-1}
+.form-group label{
+font-size:12px;
+font-weight:bold
+}
+.form-group input,
+.form-group textarea,
+.form-group select{
+padding:12px;
+border:1px solid var(--border);
+border-radius:11px;
+outline:none;
+background:#fff
+}
+.form-group textarea{
+min-height:110px;
+resize:vertical
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus{
+border-color:#818cf8;
+box-shadow:0 0 0 3px #eef2ff
+}
+
+#app{min-height:100vh}
+
+.topbar{
+height:64px;
+background:rgba(255,255,255,.96);
+backdrop-filter:blur(10px);
+border-bottom:1px solid var(--border);
+position:sticky;
+top:0;
+z-index:50
+}
+.topbar-inner{
+max-width:1200px;
+height:100%;
+margin:auto;
+padding:0 15px;
+display:flex;
+align-items:center;
+justify-content:space-between
+}
+.brand-small{
+display:flex;
+align-items:center;
+gap:8px;
+font-weight:900
+}
+.brand-small .logo{
+width:36px;
+height:36px;
+border-radius:10px;
+font-size:17px
+}
+
+.top-actions{
+display:flex;
+gap:8px
+}
+.icon-btn{
+width:40px;
+height:40px;
+border:0;
+border-radius:11px;
+background:#f3f4f6;
+position:relative
+}
+.notification-count{
+position:absolute;
+top:-4px;
+right:-4px;
+background:#ef4444;
+color:white;
+font-size:10px;
+min-width:18px;
+height:18px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center
+}
+
+.layout{
+max-width:1200px;
+margin:auto;
+display:grid;
+grid-template-columns:220px 1fr;
+min-height:calc(100vh - 64px)
+}
+
+.sidebar{
+border-right:1px solid var(--border);
+padding:15px 10px
+}
+.nav-btn{
+width:100%;
+border:0;
+background:transparent;
+padding:12px;
+border-radius:11px;
+text-align:left;
+font-weight:bold;
+color:#4b5563;
+margin-bottom:5px
+}
+.nav-btn:hover,
+.nav-btn.active{
+background:#eef2ff;
+color:#3730a3
+}
+
+.main{
+padding:22px 16px 90px
+}
+
+.page-title{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+margin-bottom:18px
+}
+.page-title h2{
+font-size:27px;
+margin-bottom:4px
+}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:14px;
+margin-bottom:15px
+}
+.stat{
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+.stat-number{
+font-size:28px;
+font-weight:900
+}
+.stat-icon{
+width:44px;
+height:44px;
+background:#eef2ff;
+border-radius:13px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:20px
+}
+
+.list{
+display:grid;
+gap:13px
+}
+
+.job-header{
+display:flex;
+justify-content:space-between;
+gap:10px
+}
+.job-title{
+font-size:18px;
+font-weight:bold;
+margin-bottom:7px
+}
+.price{
+font-size:19px;
+font-weight:900
+}
+.meta{
+display:flex;
+gap:7px;
+flex-wrap:wrap;
+font-size:12px;
+color:var(--muted)
+}
+.tag{
+padding:5px 9px;
+border-radius:30px;
+background:#f3f4f6;
+font-size:10px;
+font-weight:900
+}
+.tag.open{
+background:#dbeafe;
+color:#1d4ed8
+}
+.tag.progress{
+background:#fef3c7;
+color:#92400e
+}
+.tag.completed{
+background:#d1fae5;
+color:#047857
+}
+.tag.cancelled{
+background:#fee2e2;
+color:#b91c1c
+}
+
+.job-description{
+margin:12px 0;
+color:#4b5563;
+line-height:1.5
+}
+
+.actions{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:12px
+}
+
+.search-box{
+position:relative;
+margin-bottom:12px
+}
+.search-box span{
+position:absolute;
+left:14px;
+top:11px
+}
+.search-box input{
+width:100%;
+padding:12px 12px 12px 40px;
+border:1px solid var(--border);
+border-radius:12px
+}
+
+.filters{
+display:flex;
+gap:8px;
+overflow:auto;
+margin-bottom:14px
+}
+.filters select{
+padding:10px;
+border:1px solid var(--border);
+border-radius:10px;
+background:#fff
+}
+
+.avatar{
+width:45px;
+height:45px;
+border-radius:50%;
+background:#e0e7ff;
+color:#3730a3;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:900;
+flex:none;
+object-fit:cover
+}
+
+.profile-row{
+display:flex;
+align-items:center;
+gap:12px
+}
+
+.offer{
+display:flex;
+gap:12px
+}
+.offer-content{flex:1}
+
+.divider{
+height:1px;
+background:var(--border);
+margin:16px 0
+}
+
+.empty{
+text-align:center;
+padding:40px;
+color:var(--muted)
+}
+.empty strong{
+display:block;
+color:#111827;
+margin-bottom:5px
+}
+
+.bottom-nav{
+display:none;
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+z-index:60;
+background:rgba(255,255,255,.97);
+border-top:1px solid var(--border);
+grid-template-columns:repeat(5,1fr);
+padding:6px 5px calc(6px + env(safe-area-inset-bottom))
+}
+.bottom-nav button{
+border:0;
+background:transparent;
+font-size:10px;
+font-weight:bold;
+color:#6b7280;
+padding:5px
+}
+.bottom-nav button.active{color:var(--primary)}
+.bottom-nav button.post{
+background:linear-gradient(135deg,var(--primary),var(--primary2));
+color:#fff;
+border-radius:13px
+}
+
+.modal{
+position:fixed;
+inset:0;
+z-index:100;
+background:rgba(15,23,42,.55);
+display:flex;
+align-items:flex-end;
+justify-content:center;
+padding:10px
+}
+.modal-box{
+width:min(760px,100%);
+max-height:92vh;
+overflow:auto;
+background:#fff;
+border-radius:22px;
+padding:20px
+}
+.modal-head{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:15px
+}
+.close{
+border:0;
+width:36px;
+height:36px;
+border-radius:10px;
+background:#f3f4f6
+}
+
+.toast{
+position:fixed;
+right:15px;
+bottom:85px;
+z-index:200;
+background:#111827;
+color:#fff;
+padding:13px 15px;
+border-radius:12px;
+box-shadow:0 10px 30px rgba(0,0,0,.2);
+max-width:350px;
+font-size:13px
+}
+.toast.success{background:#065f46}
+.toast.error{background:#991b1b}
+
+.chat{
+height:360px;
+overflow-y:auto;
+background:#f8fafc;
+border-radius:14px;
+padding:12px
+}
+.message{
+max-width:78%;
+padding:10px 12px;
+border-radius:13px;
+margin:7px 0;
+font-size:13px
+}
+.message.mine{
+margin-left:auto;
+background:#e0e7ff
+}
+.message.other{
+background:white;
+border:1px solid var(--border)
+}
+
+.photos{
+display:flex;
+gap:8px;
+flex-wrap:wrap
+}
+.photos img{
+width:80px;
+height:80px;
+border-radius:10px;
+object-fit:cover
+}
+
+@media(max-width:800px){
+.layout{display:block}
+.sidebar{display:none}
+.bottom-nav{display:grid}
+.main{padding:16px 12px 90px}
+.stats{grid-template-columns:1fr 1fr}
+.role-grid{grid-template-columns:1fr}
+.form-grid{grid-template-columns:1fr}
+.form-group.full{grid-column:auto}
+.page-title{
+flex-direction:column;
+align-items:flex-start
+}
+.page-title .btn{width:100%}
+}
+
+@media(max-width:500px){
+.stats{grid-template-columns:1fr}
+.landing-card{padding:22px}
+.hero{padding:35px 5px 25px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loading">
+<div class="loader"></div>
+<strong>Loading TaskConnect...</strong>
+</div>
+
+<div id="landing" class="hidden"></div>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script type="module">
+
+/* ============================================================
+   FIREBASE
+============================================================ */
+
+import {
+initializeApp
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+
+import {
+getAuth,
+onAuthStateChanged,
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+signOut,
+updateProfile
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+import {
+getFirestore,
+collection,
+doc,
+setDoc,
+addDoc,
+getDoc,
+getDocs,
+updateDoc,
+deleteDoc,
+query,
+where,
+orderBy,
+limit,
+onSnapshot,
+serverTimestamp,
+increment
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+import {
+getStorage,
+ref,
+uploadBytes,
+getDownloadURL
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
+
+
+const firebaseConfig = {
+apiKey:"AIzaSyA4QHlgzWyy70W53MeZzpb97OUfmKtVdeM",
+authDomain:"freelancingapp-c3b6c.firebaseapp.com",
+projectId:"freelancingapp-c3b6c",
+storageBucket:"freelancingapp-c3b6c.firebasestorage.app",
+messagingSenderId:"950118544859",
+appId:"1:950118544859:web:f9bac03025b1362b23a3fe",
+measurementId:"G-137ZLGCLFV"
+};
+
+const firebaseApp=initializeApp(firebaseConfig);
+
+const auth=getAuth(firebaseApp);
+const db=getFirestore(firebaseApp);
+const storage=getStorage(firebaseApp);
+
+
+/* ============================================================
+   APP STATE
+============================================================ */
+
+const state={
+user:null,
+profile:null,
+role:null,
+page:"home",
+requirements:[],
+search:"",
+category:"",
+listeners:[]
+};
+
+const categories=[
+"Home Cleaning",
+"Electrician",
+"Plumber",
+"AC Repair",
+"Appliance Repair",
+"Painting",
+"Carpentry",
+"Beauty & Salon",
+"Photography",
+"Videography",
+"Graphic Design",
+"Web Development",
+"Mobile App Development",
+"Digital Marketing",
+"Tutors",
+"Event Services",
+"Car Services",
+"Bike Services",
+"Delivery",
+"Other"
+];
+
+const $=id=>document.getElementById(id);
+
+function escapeHTML(value){
+return String(value??"")
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;")
+.replace(/'/g,"&#039;");
+}
+
+function initials(name){
+return String(name||"?")
+.split(" ")
+.map(x=>x[0])
+.slice(0,2)
+.join("")
+.toUpperCase();
+}
+
+function showToast(message,type=""){
+$("toast").innerHTML=
+`<div class="toast ${type}">${escapeHTML(message)}</div>`;
+
+setTimeout(()=>{
+$("toast").innerHTML="";
+},3500);
+}
+
+function closeModal(){
+$("modal").innerHTML="";
+}
+
+window.closeModal=closeModal;
+
+
+/* ============================================================
+   LANDING
+============================================================ */
+
+function showLanding(){
+
+$("landing").innerHTML=`
+
+<div class="landing-card">
+
+<div class="brand">
+<div class="logo">✓</div>
+TaskConnect
+</div>
+
+<div class="hero">
+<h1>Find Work.<br>Find Help.<br>Get It Done.</h1>
+
+<p>
+A simple marketplace connecting customers with trusted freelancers.
+</p>
+</div>
+
+<div class="role-grid">
+
+<button class="role" onclick="showAuth('user','register')">
+<div class="role-icon">👤</div>
+<h3>USER</h3>
+<p>
+Post your requirement, receive freelancer offers,
+choose the best freelancer and complete the job.
+</p>
+</button>
+
+<button class="role" onclick="showAuth('freelancer','register')">
+<div class="role-icon">🧑‍💻</div>
+<h3>FREELANCER</h3>
+<p>
+Find available jobs, send offers, chat with customers
+and manage your accepted work.
+</p>
+</button>
+
+</div>
+
+</div>
+`;
+
+$("landing").classList.remove("hidden");
+
+}
+
+
+/* ============================================================
+   AUTH
+============================================================ */
+
+window.showAuth=function(role,mode="register"){
+
+$("landing").classList.add("hidden");
+
+$("app").innerHTML=`
+
+<div class="auth-page">
+
+<div class="auth-card">
+
+<button class="btn gray" onclick="backLanding()">
+← Back
+</button>
+
+<h2 style="margin:18px 0 5px">
+${role==="user"?"USER":"FREELANCER"}
+${mode==="login"?"LOGIN":"REGISTRATION"}
+</h2>
+
+<p class="muted small">
+${mode==="login"
+?"Login to your TaskConnect account."
+:"Create your TaskConnect account."}
+</p>
+
+<form id="authForm" style="margin-top:18px">
+
+<div class="form-grid">
+
+${
+mode==="register"
+?
+`
+<div class="form-group">
+<label>Full Name</label>
+<input name="name" required>
+</div>
+
+<div class="form-group">
+<label>Mobile Number</label>
+<input name="phone" type="tel" required>
+</div>
+`
+:""
+}
+
+<div class="form-group">
+<label>Email</label>
+<input name="email" type="email" required>
+</div>
+
+<div class="form-group">
+<label>Password</label>
+<input name="password" type="password" minlength="6" required>
+</div>
+
+${
+mode==="register"
+?
+`
+<div class="form-group">
+<label>City</label>
+<input name="city" required>
+</div>
+
+<div class="form-group">
+<label>State</label>
+<input name="state" required>
+</div>
+
+<div class="form-group full">
+<label>Location / Area</label>
+<input name="location">
+</div>
+`
+:""
+}
+
+${
+mode==="register" && role==="freelancer"
+?
+`
+<div class="form-group">
+<label>Service Category</label>
+<select name="category">
+<option value="">Select Category</option>
+${categories.map(c=>`<option>${escapeHTML(c)}</option>`).join("")}
+</select>
+</div>
+
+<div class="form-group">
+<label>Experience (Years)</label>
+<input name="experience" type="number" min="0">
+</div>
+
+<div class="form-group">
+<label>Skills</label>
+<input name="skills" placeholder="Example: Wiring, Repair, Installation">
+</div>
+
+<div class="form-group">
+<label>Starting Price ₹</label>
+<input name="startingPrice" type="number" min="0">
+</div>
+
+<div class="form-group full">
+<label>About You</label>
+<textarea name="about"></textarea>
+</div>
+`
+:""
+}
+
+</div>
+
+<button class="btn primary full" style="margin-top:15px">
+${mode==="login"?"LOGIN":"CREATE ACCOUNT"}
+</button>
+
+</form>
+
+<div style="margin-top:15px;text-align:center">
+
+<span class="muted">
+${mode==="login"
+?"Don't have an account?"
+:"Already have an account?"}
+</span>
+
+<button
+style="border:0;background:none;color:var(--primary);font-weight:bold"
+onclick="showAuth('${role}','${mode==="login"?"register":"login"}')">
+
+${mode==="login"?"Register":"Login"}
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+`;
+
+$("authForm").addEventListener("submit",e=>
+handleAuth(e,role,mode)
+);
+
+};
+
+
+window.backLanding=function(){
+
+$("app").innerHTML="";
+showLanding();
+
+};
+
+
+async function handleAuth(e,role,mode){
+
+e.preventDefault();
+
+const data=new FormData(e.target);
+
+try{
+
+if(mode==="login"){
+
+await signInWithEmailAndPassword(
+auth,
+data.get("email"),
+data.get("password")
+);
+
+return;
+
+}
+
+const result=await createUserWithEmailAndPassword(
+auth,
+data.get("email"),
+data.get("password")
+);
+
+const user=result.user;
+
+await updateProfile(user,{
+displayName:data.get("name")
+});
+
+const profile={
+
+uid:user.uid,
+name:data.get("name"),
+email:data.get("email"),
+phone:data.get("phone"),
+city:data.get("city"),
+state:data.get("state"),
+location:data.get("location"),
+role,
+createdAt:serverTimestamp(),
+updatedAt:serverTimestamp()
+
+};
+
+await setDoc(
+doc(db,"users",user.uid),
+profile
+);
+
+if(role==="freelancer"){
+
+await setDoc(
+doc(db,"freelancers",user.uid),
+{
+
+...profile,
+
+category:data.get("category")||"",
+experience:Number(data.get("experience")||0),
+skills:String(data.get("skills")||"")
+.split(",")
+.map(x=>x.trim())
+.filter(Boolean),
+
+startingPrice:Number(data.get("startingPrice")||0),
+
+about:data.get("about")||"",
+
+availability:"Available",
+rating:0,
+completedJobs:0,
+verified:false
+
+}
+);
+
+}
+
+showToast("Account created successfully","success");
+
+}catch(error){
+
+console.error(error);
+
+showToast(firebaseError(error),"error");
+
+}
+
+}
+
+
+function firebaseError(error){
+
+const messages={
+
+"auth/email-already-in-use":
+"Email already registered.",
+
+"auth/invalid-email":
+"Invalid email address.",
+
+"auth/weak-password":
+"Password must contain at least 6 characters.",
+
+"auth/invalid-credential":
+"Incorrect email or password.",
+
+"auth/network-request-failed":
+"Network connection problem.",
+
+"permission-denied":
+"Firebase permission denied."
+
+};
+
+return messages[error.code]||error.message||"Something went wrong.";
+
+}
+
+
+/* ============================================================
+   AUTH STATE
+============================================================ */
+
+onAuthStateChanged(auth,async user=>{
+
+$("loading").classList.add("hidden");
+
+if(!user){
+
+state.user=null;
+state.profile=null;
+state.role=null;
+
+$("app").innerHTML="";
+showLanding();
+
+return;
+
+}
+
+try{
+
+const profile=await getDoc(
+doc(db,"users",user.uid)
+);
+
+if(!profile.exists()){
+
+await signOut(auth);
+
+showToast("User profile not found.","error");
+
+return;
+
+}
+
+state.user=user;
+state.profile=profile.data();
+state.role=state.profile.role;
+state.page="home";
+
+$("landing").classList.add("hidden");
+
+render();
+
+}catch(error){
+
+console.error(error);
+
+showToast(firebaseError(error),"error");
+
+}
+
+});
+
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+
+window.go=function(page){
+
+state.page=page;
+
+render();
+
+};
+
+
+function render(){
+
+let content="";
+
+switch(state.page){
+
+case "home":
+content=homePage();
+break;
+
+case "post":
+content=postPage();
+break;
+
+case "requirements":
+content=requirementsPage();
+break;
+
+case "jobs":
+content=jobsPage();
+break;
+
+case "myjobs":
+content=myJobsPage();
+break;
+
+case "messages":
+content=messagesPage();
+break;
+
+case "profile":
+content=profilePage();
+break;
+
+default:
+content=homePage();
+
+}
+
+$("app").innerHTML=appShell(content);
+
+attachPageEvents();
+
+}
+
+
+/* ============================================================
+   APP SHELL
+============================================================ */
+
+function appShell(content){
+
+const userNav=[
+
+["home","⌂","Home"],
+["requirements","▣","Requirements"],
+["post","＋","Post"],
+["messages","◉","Messages"],
+["profile","●","Profile"]
+
+];
+
+const freelancerNav=[
+
+["home","⌂","Home"],
+["jobs","▣","Jobs"],
+["myjobs","✓","My Jobs"],
+["messages","◉","Messages"],
+["profile","●","Profile"]
+
+];
+
+const nav=state.role==="user"?userNav:freelancerNav;
+
+return`
+
+<header class="topbar">
+
+<div class="topbar-inner">
+
+<div class="brand-small">
+
+<div class="logo">✓</div>
+
+TaskConnect
+
+</div>
+
+<div class="top-actions">
+
+<button class="icon-btn" onclick="showNotifications()">
+🔔
+</button>
+
+<button class="icon-btn" onclick="go('profile')">
+👤
+</button>
+
+</div>
+
+</div>
+
+</header>
+
+<div class="layout">
+
+<aside class="sidebar">
+
+${nav.map(n=>`
+
+<button
+class="nav-btn ${state.page===n[0]?"active":""}"
+onclick="go('${n[0]}')">
+
+${n[1]} &nbsp; ${n[2]}
+
+</button>
+
+`).join("")}
+
+<button class="nav-btn" onclick="logout()">
+↪ Logout
+</button>
+
+</aside>
+
+<main class="main">
+
+${content}
+
+</main>
+
+</div>
+
+<nav class="bottom-nav">
+
+${nav.map(n=>`
+
+<button
+class="${state.page===n[0]?"active":""} ${n[0]==="post"?"post":""}"
+onclick="go('${n[0]}')">
+
+<div style="font-size:18px">${n[1]}</div>
+${n[2]}
+
+</button>
+
+`).join("")}
+
+</nav>
+
+`;
+
+}
+
+
+window.logout=function(){
+
+signOut(auth);
+
+};
+
+
+/* ============================================================
+   HOME
+============================================================ */
+
+function homePage(){
+
+const firstName=(state.profile.name||"User").split(" ")[0];
+
+return`
+
+<div class="page-title">
+
+<div>
+
+<h2>Hello ${escapeHTML(firstName)} 👋</h2>
+
+<p class="muted">
+${escapeHTML(state.profile.city||"Welcome to TaskConnect")}
+</p>
+
+</div>
+
+${
+state.role==="user"
+?
+`<button class="btn primary" onclick="go('post')">
+＋ Post Requirement
+</button>`
+:
+`<button class="btn primary" onclick="go('jobs')">
+Browse Jobs
+</button>`
+}
+
+</div>
+
+<div class="stats">
+
+<div class="card stat">
+
+<div>
+<span class="muted small">Role</span>
+<div class="stat-number">
+${state.role==="user"?"USER":"FREELANCER"}
+</div>
+</div>
+
+<div class="stat-icon">👤</div>
+
+</div>
+
+<div class="card stat">
+
+<div>
+<span class="muted small">Requirements</span>
+<div class="stat-number">
+${state.requirements.length}
+</div>
+</div>
+
+<div class="stat-icon">📋</div>
+
+</div>
+
+<div class="card stat">
+
+<div>
+<span class="muted small">Status</span>
+<div class="stat-number">ACTIVE</div>
+</div>
+
+<div class="stat-icon">✓</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>
+${state.role==="user"
+?"How TaskConnect works"
+:"How to find work"}
+</h3>
+
+<p class="muted" style="margin-top:8px;line-height:1.6">
+
+${
+state.role==="user"
+?
+"Post your requirement → freelancers see it → receive offers → accept a freelancer → chat → complete the work → confirm completion → review."
+:
+"Browse open requirements → view job details → send your offer → customer accepts → chat with customer → complete the work → receive your review."
+}
+
+</p>
+
+</div>
+
+`;
+
+}
+
+
+/* ============================================================
+   POST REQUIREMENT
+============================================================ */
+
+function postPage(existing={}){
+
+return`
+
+<div class="page-title">
+
+<div>
+
+<h2>
+${existing.id?"Edit Requirement":"Post a Requirement"}
+</h2>
+
+<p class="muted">
+Only the requirement owner can edit or delete an open requirement.
+</p>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<form id="requirementForm"
+data-id="${existing.id||""}">
+
+<div class="form-grid">
+
+<div class="form-group">
+<label>Requirement Title</label>
+<input
+name="title"
+required
+value="${escapeHTML(existing.title||"")}"
+placeholder="Example: Need AC repair">
+</div>
+
+<div class="form-group">
+
+<label>Category</label>
+
+<select name="category" required>
+
+<option value="">Select Category</option>
+
+${categories.map(c=>`
+
+<option
+${existing.category===c?"selected":""}>
+${escapeHTML(c)}
+</option>
+
+`).join("")}
+
+</select>
+
+</div>
+
+<div class="form-group full">
+
+<label>Description</label>
+
+<textarea
+name="description"
+required
+placeholder="Describe what you need...">${escapeHTML(existing.description||"")}</textarea>
+
+</div>
+
+<div class="form-group">
+
+<label>Budget ₹</label>
+
+<input
+name="budget"
+type="number"
+min="0"
+required
+value="${existing.budget||""}">
+</div>
+
+<div class="form-group">
+
+<label>Preferred Date</label>
+
+<input
+name="preferredDate"
+type="date"
+value="${existing.preferredDate||""}">
+
+</div>
+
+<div class="form-group">
+
+<label>Preferred Time</label>
+
+<input
+name="preferredTime"
+type="time"
+value="${existing.preferredTime||""}">
+
+</div>
+
+<div class="form-group">
+
+<label>City</label>
+
+<input
+name="city"
+required
+value="${escapeHTML(existing.city||state.profile.city||"")}">
+
+</div>
+
+<div class="form-group">
+
+<label>State</label>
+
+<input
+name="state"
+required
+value="${escapeHTML(existing.state||state.profile.state||"")}">
+
+</div>
+
+<div class="form-group">
+
+<label>Location / Area</label>
+
+<input
+name="location"
+value="${escapeHTML(existing.location||state.profile.location||"")}">
+
+</div>
+
+<div class="form-group">
+
+<label>Address</label>
+
+<input
+name="address"
+value="${escapeHTML(existing.address||"")}">
+
+</div>
+
+<div class="form-group">
+
+<label>Urgency</label>
+
+<select name="urgency">
+
+${["Normal","Urgent","Emergency"].map(x=>
+`<option ${existing.urgency===x?"selected":""}>${x}</option>`
+).join("")}
+
+</select>
+
+</div>
+
+<div class="form-group">
+
+<label>Contact Preference</label>
+
+<select name="contactPreference">
+
+<option ${existing.contactPreference==="Chat"?"selected":""}>
+Chat
+</option>
+
+<option ${existing.contactPreference==="Phone after acceptance"?"selected":""}>
+Phone after acceptance
+</option>
+
+</select>
+
+</div>
+
+<div class="form-group full">
+
+<label>Additional Notes</label>
+
+<textarea name="notes">${escapeHTML(existing.notes||"")}</textarea>
+
+</div>
+
+<div class="form-group full">
+
+<label>Requirement Photos</label>
+
+<input
+id="requirementPhotos"
+type="file"
+accept="image/*"
+multiple>
+
+</div>
+
+</div>
+
+<div class="actions">
+
+<button class="btn primary">
+${existing.id?"SAVE CHANGES":"POST REQUIREMENT"}
+</button>
+
+<button
+type="button"
+class="btn gray"
+onclick="go('${existing.id?"requirements":"home"}')">
+
+Cancel
+
+</button>
+
+</div>
+
+</form>
+
+</div>
+
+`;
+
+}
+
+
+/* ============================================================
+   REQUIREMENT SUBMIT
+============================================================ */
+
+document.addEventListener("submit",async event=>{
+
+if(event.target.id!=="requirementForm")return;
+
+event.preventDefault();
+
+const form=event.target;
+const data=new FormData(form);
+const id=form.dataset.id;
+
+const requirement={
+
+title:data.get("title"),
+category:data.get("category"),
+description:data.get("description"),
+budget:Number(data.get("budget")||0),
+preferredDate:data.get("preferredDate"),
+preferredTime:data.get("preferredTime"),
+city:data.get("city"),
+state:data.get("state"),
+location:data.get("location"),
+address:data.get("address"),
+urgency:data.get("urgency"),
+contactPreference:data.get("contactPreference"),
+notes:data.get("notes"),
+
+userId:state.user.uid,
+userName:state.profile.name,
+
+status:"OPEN",
+
+updatedAt:serverTimestamp()
+
+};
+
+try{
+
+if(id){
+
+const existing=await getDoc(
+doc(db,"requirements",id)
+);
+
+if(
+!existing.exists()||
+existing.data().userId!==state.user.uid||
+existing.data().status!=="OPEN"
+){
+
+throw new Error("You cannot edit this requirement.");
+
+}
+
+await updateDoc(
+doc(db,"requirements",id),
+requirement
+);
+
+showToast("Requirement updated","success");
+
+}else{
+
+const newDoc=await addDoc(
+collection(db,"requirements"),
+{
+...requirement,
+createdAt:serverTimestamp()
+}
+);
+
+const files=[
+...($("requirementPhotos")?.files||[])
+];
+
+for(const file of files){
+
+if(file.size>10*1024*1024)continue;
+
+const storageRef=ref(
+storage,
+`requirements/${state.user.uid}/${newDoc.id}/${Date.now()}_${file.name}`
+);
+
+await uploadBytes(storageRef,file);
+
+}
+
+showToast("Requirement posted successfully","success");
+
+}
+
+go("requirements");
+
+}catch(error){
+
+console.error(error);
+
+showToast(error.message||"Could not save requirement","error");
+
+}
+
+});
+
+
+/* ============================================================
+   REQUIREMENTS
+============================================================ */
+
+function requirementsPage(){
+
+const my=state.requirements;
+
+return`
+
+<div class="page-title">
+
+<div>
+
+<h2>My Requirements</h2>
+
+<p class="muted">
+Manage your requirements.
+</p>
+
+</div>
+
+<button class="btn primary" onclick="go('post')">
+＋ Post Requirement
+</button>
+
+</div>
+
+<div class="list">
+
+${
+my.length
+?
+my.map(requirementCard).join("")
+:
+`
+<div class="card empty">
+<strong>No requirements yet</strong>
+Post your first requirement.
+</div>
+`
+}
+
+</div>
+
+`;
+
+}
+
+
+function requirementCard(r){
+
+const statusClass=
+r.status==="OPEN"
+?"open":
+r.status==="IN_PROGRESS"
+?"progress":
+r.status==="COMPLETED"
+?"completed":
+"cancelled";
+
+return`
+
+<div class="card">
+
+<div class="job-header">
+
+<div>
+
+<div class="job-title">
+${escapeHTML(r.title)}
+</div>
+
+<div class="meta">
+
+<span class="tag">
+${escapeHTML(r.category)}
+</span>
+
+<span class="tag ${statusClass}">
+${escapeHTML(r.status)}
+</span>
+
+</div>
+
+</div>
+
+<div class="price">
+₹${Number(r.budget||0).toLocaleString("en-IN")}
+</div>
+
+</div>
+
+<div class="job-description">
+${escapeHTML(r.description)}
+</div>
+
+<div class="meta">
+📍 ${escapeHTML(r.city||r.location||"")}
+&nbsp; · &nbsp;
+📅 ${escapeHTML(r.preferredDate||"Flexible")}
+</div>
+
+${
+r.completionRequested&&r.status==="IN_PROGRESS"
+?
+`
+<div class="card" style="margin-top:12px;background:#ecfdf5">
+<strong>Freelancer marked this job completed.</strong>
+<p class="muted small" style="margin-top:4px">
+Confirm completion to close the job.
+</p>
+
+<button
+class="btn green"
+style="margin-top:8px"
+onclick="confirmCompletion('${r.id}')">
+
+CONFIRM COMPLETION
+
+</button>
+
+</div>
+`
+:""
+}
+
+<div class="actions">
+
+${
+r.status==="OPEN"
+?
+`
+
+<button
+class="btn secondary"
+onclick="editRequirement('${r.id}')">
+
+Edit
+
+</button>
+
+<button
+class="btn red"
+onclick="deleteRequirement('${r.id}')">
+
+Delete
+
+</button>
+
+<button
+class="btn gray"
+onclick="viewOffers('${r.id}')">
+
+Offers
+
+</button>
+
+<button
+class="btn gray"
+onclick="cancelRequirement('${r.id}')">
+
+Cancel
+
+</button>
+
+`
+:
+""
+}
+
+${
+r.status==="IN_PROGRESS"&&r.freelancerId
+?
+`
+<button
+class="btn primary"
+onclick="openChat('${r.userId}','${r.freelancerId}','${r.id}')">
+
+💬 Chat
+
+</button>
+`
+:""
+}
+
+</div>
+
+</div>
+
+`;
+
+}
+
+
+/* ============================================================
+   EDIT / DELETE
+============================================================ */
+
+window.editRequirement=async function(id){
+
+const snap=await getDoc(
+doc(db,"requirements",id)
+);
+
+if(!snap.exists()){
+
+showToast("Requirement not found","error");
+return;
+
+}
+
+if(
+snap.data().userId!==state.user.uid||
+snap.data().status!=="OPEN"
+){
+
+showToast("Only your open requirement can be edited","error");
+return;
+
+}
+
+state.page="post";
+
+$("app").innerHTML=appShell(
+postPage({
+id,
+...snap.data()
+})
+);
+
+attachPageEvents();
+
+};
+
+
+window.deleteRequirement=async function(id){
+
+if(!confirm("Delete this requirement?"))return;
+
+try{
+
+const snap=await getDoc(
+doc(db,"requirements",id)
+);
+
+if(
+!snap.exists()||
+snap.data().userId!==state.user.uid||
+snap.data().status!=="OPEN"
+){
+
+throw new Error("You cannot delete this requirement.");
+
+}
+
+await deleteDoc(
+doc(db,"requirements",id)
+);
+
+showToast("Requirement deleted","success");
+
+}catch(error){
+
+showToast(error.message,"error");
+
+}
+
+};
+
+
+window.cancelRequirement=async function(id){
+
+try{
+
+const snap=await getDoc(
+doc(db,"requirements",id)
+);
+
+if(
+!snap.exists()||
+snap.data().userId!==state.user.uid
+){
+
+throw new Error("Permission denied");
+
+}
+
+await updateDoc(
+doc(db,"requirements",id),
+{
+status:"CANCELLED",
+updatedAt:serverTimestamp()
+}
+);
+
+showToast("Requirement cancelled","success");
+
+}catch(error){
+
+showToast(error.message,"error");
+
+}
+
+};
+
+
+/* ============================================================
+   FREELANCER JOBS
+============================================================ */
+
+function jobsPage(){
+
+let jobs=state.requirements
+.filter(x=>x.status==="OPEN");
+
+if(state.search){
+
+const q=state.search.toLowerCase();
+
+jobs=jobs.filter(x=>
+[
+x.title,
+x.description,
+x.category,
+x.city
+]
+.some(v=>
+String(v||"")
+.toLowerCase()
+.includes(q)
+)
+);
+
+}
+
+if(state.category){
+
+jobs=jobs.filter(
+x=>x.category===state.category
+);
+
+}
+
+return`
+
+<div class="page-title">
+
+<div>
+
+<h2>Available Jobs</h2>
+
+<p class="muted">
+Requirements posted by customers.
+</p>
+
+</div>
+
+</div>
+
+<div class="search-box">
+
+<span>🔍</span>
+
+<input
+id="jobSearch"
+placeholder="Search jobs, services, cities..."
+value="${escapeHTML(state.search)}">
+
+</div>
+
+<div class="filters">
+
+<select id="jobCategory">
+
+<option value="">All Categories</option>
+
+${categories.map(c=>`
+
+<option
+${state.category===c?"selected":""}>
+${escapeHTML(c)}
+</option>
+
+`).join("")}
+
+</select>
+
+</div>
+
+<div class="list">
+
+${
+jobs.length
+?
+jobs.map(freelancerJobCard).join("")
+:
+`
+<div class="card empty">
+<strong>No jobs found</strong>
+Try another search or category.
+</div>
+`
+}
+
+</div>
+
+`;
+
+}
+
+
+function freelancerJobCard(r){
+
+return`
+
+<div class="card">
+
+<div class="job-header">
+
+<div>
+
+<div class="job-title">
+${escapeHTML(r.title)}
+</div>
+
+<div class="meta">
+
+<span class="tag">
+${escapeHTML(r.category)}
+</span>
+
+<span class="tag open">
+OPEN
+</span>
+
+</div>
+
+</div>
+
+<div class="price">
+₹${Number(r.budget||0).toLocaleString("en-IN")}
+</div>
+
+</div>
+
+<div class="job-description">
+${escapeHTML(r.description)}
+</div>
+
+<div class="meta">
+📍 ${escapeHTML(r.city||r.location||"")}
+&nbsp; · &nbsp;
+📅 ${escapeHTML(r.preferredDate||"Flexible")}
+</div>
+
+<div class="actions">
+
+<button
+class="btn secondary"
+onclick="viewRequirement('${r.id}')">
+
+VIEW DETAILS
+
+</button>
+
+<button
+class="btn primary"
+onclick="sendOffer('${r.id}')">
+
+SEND OFFER
+
+</button>
+
+</div>
+
+</div>
+
+`;
+
+}
+
+
+/* ============================================================
+   VIEW REQUIREMENT
+============================================================ */
+
+window.viewRequirement=async function(id){
+
+const snap=await getDoc(
+doc(db,"requirements",id)
+);
+
+if(!snap.exists()){
+
+showToast("Requirement not found","error");
+return;
+
+}
+
+const r=snap.data();
+
+openModal(
+r.title,
+
+`
+
+<div class="form-grid">
+
+<div>
+<span class="muted small">Category</span>
+<br>
+<strong>${escapeHTML(r.category)}</strong>
+</div>
+
+<div>
+<span class="muted small">Budget</span>
+<br>
+<strong>₹${Number(r.budget||0).toLocaleString("en-IN")}</strong>
+</div>
+
+<div>
+<span class="muted small">Location</span>
+<br>
+<strong>${escapeHTML(r.city||r.location||"")}</strong>
+</div>
+
+<div>
+<span class="muted small">Preferred Date</span>
+<br>
+<strong>${escapeHTML(r.preferredDate||"Flexible")}</strong>
+</div>
+
+</div>
+
+<div class="divider"></div>
+
+<strong>Description</strong>
+
+<p class="muted" style="margin-top:8px;line-height:1.6">
+${escapeHTML(r.description)}
+</p>
+
+<div class="divider"></div>
+
+<strong>Additional Notes</strong>
+
+<p class="muted" style="margin-top:8px">
+${escapeHTML(r.notes||"None")}
+</p>
+
+<button
+class="btn primary full"
+style="margin-top:15px"
+onclick="closeModal();sendOffer('${id}')">
+
+SEND OFFER
+
+</button>
+
+`
+
+);
+
+};
+
+
+/* ============================================================
+   SEND OFFER
+============================================================ */
+
+window.sendOffer=async function(requirementId){
+
+const reqSnap=await getDoc(
+doc(db,"requirements",requirementId)
+);
+
+if(!reqSnap.exists()){
+
+showToast("Requirement not found","error");
+return;
+
+}
+
+const r=reqSnap.data();
+
+openModal(
+"Send Your Offer",
+
+`
+
+<form id="offerForm">
+
+<div class="form-group">
+
+<label>Your Price ₹</label>
+
+<input
+name="price"
+type="number"
+min="0"
+required>
+
+</div>
+
+<div class="form-group" style="margin-top:10px">
+
+<label>Estimated Completion</label>
+
+<input
+name="time"
+placeholder="Example: 2 days"
+required>
+
+</div>
+
+<div class="form-group" style="margin-top:10px">
+
+<label>Message</label>
+
+<textarea
+name="message"
+placeholder="Tell the customer why they should choose you..."
+required></textarea>
+
+</div>
+
+<button
+class="btn primary full"
+style="margin-top:12px">
+
+SEND OFFER
+
+</button>
+
+</form>
+
+`
+
+);
+
+$("offerForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+const data=new FormData(e.target);
+
+try{
+
+const existing=query(
+collection(db,"offers"),
+where("requirementId","==",requirementId),
+where("freelancerId","==",state.user.uid)
+);
+
+const already=await getDocs(existing);
+
+if(!already.empty){
+
+showToast("You already sent an offer","error");
+return;
+
+}
+
+await addDoc(
+collection(db,"offers"),
+{
+
+requirementId,
+userId:r.userId,
+freelancerId:state.user.uid,
+freelancerName:state.profile.name,
+
+proposedPrice:Number(data.get("price")||0),
+
+estimatedTime:data.get("time"),
+
+message:data.get("message"),
+
+status:"PENDING",
+
+createdAt:serverTimestamp(),
+updatedAt:serverTimestamp()
+
+}
+);
+
+await addDoc(
+collection(db,"notifications"),
+{
+
+userId:r.userId,
+
+type:"offer",
+
+title:"New offer received",
+
+body:`${state.profile.name} sent an offer for ${r.title}`,
+
+requirementId,
+
+read:false,
+
+createdAt:serverTimestamp()
+
+}
+);
+
+closeModal();
+
+showToast("Offer sent successfully","success");
+
+}catch(error){
+
+console.error(error);
+
+showToast(firebaseError(error),"error");
+
+}
+
+});
+
+};
+
+
+/* ============================================================
+   OFFERS
+============================================================ */
+
+window.viewOffers=async function(requirementId){
+
+const snap=await getDocs(
+query(
+collection(db,"offers"),
+where("requirementId","==",requirementId),
+orderBy("createdAt","desc")
+)
+);
+
+const offers=snap.docs.map(
+d=>({id:d.id,...d.data()})
+);
+
+openModal(
+"Offers Received",
+
+offers.length
+?
+`
+<div class="list">
+
+${offers.map(o=>`
+
+<div class="card offer">
+
+<div class="avatar">
+${initials(o.freelancerName)}
+</div>
+
+<div class="offer-content">
+
+<div class="job-header">
+
+<strong>
+${escapeHTML(o.freelancerName)}
+</strong>
+
+<strong>
+₹${Number(o.proposedPrice||0).toLocaleString("en-IN")}
+</strong>
+
+</div>
+
+<div class="muted small">
+${escapeHTML(o.estimatedTime||"")}
+·
+${escapeHTML(o.status)}
+</div>
+
+<p class="muted" style="margin-top:8px">
+${escapeHTML(o.message||"")}
+</p>
+
+<div class="actions">
+
+${
+o.status==="PENDING"
+?
+`
+<button
+class="btn green"
+onclick="acceptOffer('${o.id}','${requirementId}','${o.freelancerId}')">
+
+ACCEPT
+
+</button>
+
+<button
+class="btn red"
+onclick="rejectOffer('${o.id}')">
+
+REJECT
+
+</button>
+`
+:
+""
+}
+
+${
+o.status==="ACCEPTED"
+?
+`
+<button
+class="btn primary"
+onclick="closeModal();openChat('${o.userId}','${o.freelancerId}','${o.requirementId}')">
+
+💬 CHAT
+
+</button>
+`
+:
+""
+}
+
+</div>
+
+</div>
+
+</div>
+
+`).join("")}
+
+</div>
+`
+:
+`
+<div class="empty">
+
+<strong>No offers yet</strong>
+
+Freelancers will see your requirement and can send offers.
+
+</div>
+`
+
+);
+
+};
+
+
+/* ============================================================
+   ACCEPT OFFER
+============================================================ */
+
+window.acceptOffer=async function(
+offerId,
+requirementId,
+freelancerId
+){
+
+try{
+
+const req=await getDoc(
+doc(db,"requirements",requirementId)
+);
+
+if(
+!req.exists()||
+req.data().userId!==state.user.uid||
+req.data().status!=="OPEN"
+){
+
+throw new Error("This requirement is not available.");
+
+}
+
+const offers=await getDocs(
+query(
+collection(db,"offers"),
+where("requirementId","==",requirementId)
+)
+);
+
+for(const offer of offers.docs){
+
+await updateDoc(
+offer.ref,
+{
+status:
+offer.id===offerId
+?"ACCEPTED"
+:"REJECTED",
+updatedAt:serverTimestamp()
+}
+);
+
+}
+
+await updateDoc(
+doc(db,"requirements",requirementId),
+{
+
+status:"IN_PROGRESS",
+
+freelancerId,
+
+updatedAt:serverTimestamp()
+
+}
+);
+
+await addDoc(
+collection(db,"notifications"),
+{
+
+userId:freelancerId,
+
+type:"accepted",
+
+title:"Offer accepted",
+
+body:"Your offer has been accepted by the customer.",
+
+requirementId,
+
+read:false,
+
+createdAt:serverTimestamp()
+
+}
+);
+
+closeModal();
+
+showToast("Freelancer accepted","success");
+
+}catch(error){
+
+console.error(error);
+
+showToast(error.message||"Could not accept offer","error");
+
+}
+
+};
+
+
+/* ============================================================
+   REJECT
+============================================================ */
+
+window.rejectOffer=async function(id){
+
+try{
+
+await updateDoc(
+doc(db,"offers",id),
+{
+status:"REJECTED",
+updatedAt:serverTimestamp()
+}
+);
+
+closeModal();
+
+showToast("Offer rejected","success");
+
+}catch(error){
+
+showToast(firebaseError(error),"error");
+
+}
+
+};
+
+
+/* ============================================================
+   MY JOBS
+============================================================ */
+
+async function myJobsPage(){
+
+return`
+
+<div class="page-title">
+
+<div>
+
+<h2>My Jobs</h2>
+
+<p class="muted">
+Your offers and accepted work.
+</p>
+
+</div>
+
+</div>
+
+<div id="myJobsList">
+
+<div class="card empty">
+<strong>Loading jobs...</strong>
+</div>
+
+</div>
+
+`;
+
+}
+
+
+/* ============================================================
+   MESSAGES
+============================================================ */
+
+function messagesPage(){
+
+return`
+
+<div class="page-title">
+
+<div>
+
+<h2>Messages</h2>
+
+<p class="muted">
+Chat with customers or freelancers after an offer.
+</p>
+
+</div>
+
+</div>
+
+<div class="card empty">
+
+<strong>Your conversations</strong>
+
+Open Chat from an accepted job or requirement.
+
+</div>
+
+`;
+
+}
+
+
+/* ============================================================
+   CHAT
+============================================================ */
+
+window.openChat=async function(
+userId,
+freelancerId,
+requirementId
+){
+
+const chatId=
+`${userId}_${freelancerId}_${requirementId}`;
+
+const chatRef=doc(
+db,
+"chats",
+chatId
+);
+
+const existing=await getDoc(chatRef);
+
+if(!existing.exists()){
+
+await setDoc(
+chatRef,
+{
+
+participants:[
+userId,
+freelancerId
+],
+
+requirementId,
+
+createdAt:serverTimestamp(),
+updatedAt:serverTimestamp()
+
+}
+);
+
+}
+
+openModal(
+"Job Chat",
+
+`
+
+<div
+id="chatMessages"
+class="chat">
+
+<div class="empty">
+Loading messages...
+</div>
+
+</div>
+
+<form
+id="chatForm"
+style="display:flex;gap:8px;margin-top:10px">
+
+<input
+name="message"
+required
+placeholder="Type your message..."
+style="
+flex:1;
+padding:12px;
+border:1px solid var(--border);
+border-radius:11px">
+
+<button class="btn primary">
+Send
+</button>
+
+</form>
+
+`
+
+);
+
+const messagesQuery=query(
+collection(db,"chats",chatId,"messages"),
+orderBy("createdAt","asc"),
+limit(100)
+);
+
+const unsubscribe=onSnapshot(
+messagesQuery,
+snap=>{
+
+const messages=snap.docs.map(
+d=>({id:d.id,...d.data()})
+);
+
+const box=$("chatMessages");
+
+if(!box)return;
+
+box.innerHTML=messages.length
+?
+messages.map(m=>`
+
+<div class="message ${
+m.senderId===state.user.uid
+?"mine"
+:"other"
+}">
+
+${escapeHTML(m.text)}
+
+</div>
+
+`).join("")
+:
+`
+<div class="empty">
+No messages yet.
+</div>
+`;
+
+box.scrollTop=box.scrollHeight;
+
+}
+);
+
+$("chatForm").addEventListener(
+"submit",
+async e=>{
+
+e.preventDefault();
+
+const data=new FormData(e.target);
+
+const text=String(
+data.get("message")||""
+).trim();
+
+if(!text)return;
+
+await addDoc(
+collection(
+db,
+"chats",
+chatId,
+"messages"
+),
+{
+
+senderId:state.user.uid,
+
+text,
+
+createdAt:serverTimestamp(),
+
+read:false
+
+}
+);
+
+await updateDoc(
+chatRef,
+{
+updatedAt:serverTimestamp()
+}
+);
+
+e.target.reset();
+
+}
+);
+
+};
+
+
+/* ============================================================
+   PROFILE
+============================================================ */
+
+function profilePage(){
+
+const p=state.profile;
+
+return`
+
+<div class="page-title">
+
+<div>
+
+<h2>My Profile</h2>
+
+<p class="muted">
+Manage your account.
+</p>
+
+</div>
+
+<button
+class="btn red"
+onclick="logout()">
+
+Logout
+
+</button>
+
+</div>
+
+<div class="card">
+
+<div class="profile-row">
+
+<div class="avatar">
+${initials(p.name)}
+</div>
+
+<div>
+
+<h3>${escapeHTML(p.name)}</h3>
+
+<p class="muted">
+${escapeHTML(p.email)}
+</p>
+
+<span class="tag">
+${escapeHTML(state.role)}
+</span>
+
+</div>
+
+</div>
+
+<div class="divider"></div>
+
+<div class="form-grid">
+
+<div>
+<span class="muted small">Mobile</span>
+<br>
+<strong>${escapeHTML(p.phone||"")}</strong>
+</div>
+
+<div>
+<span class="muted small">City</span>
+<br>
+<strong>${escapeHTML(p.city||"")}</strong>
+</div>
+
+<div>
+<span class="muted small">State</span>
+<br>
+<strong>${escapeHTML(p.state||"")}</strong>
+</div>
+
+<div>
+<span class="muted small">Location</span>
+<br>
+<strong>${escapeHTML(p.location||"")}</strong>
+</div>
+
+</div>
+
+<div class="actions">
+
+<button
+class="btn secondary"
+onclick="editProfile()">
+
+Edit Profile
+
+</button>
+
+</div>
+
+</div>
+
+`;
+
+}
+
+
+/* ============================================================
+   EDIT PROFILE
+============================================================ */
+
+window.editProfile=function(){
+
+const p=state.profile;
+
+openModal(
+"Edit Profile",
+
+`
+
+<form id="profileForm">
+
+<div class="form-grid">
+
+<div class="form-group">
+<label>Full Name</label>
+<input name="name" required value="${escapeHTML(p.name||"")}">
+</div>
+
+<div class="form-group">
+<label>Mobile</label>
+<input name="phone" value="${escapeHTML(p.phone||"")}">
+</div>
+
+<div class="form-group">
+<label>City</label>
+<input name="city" value="${escapeHTML(p.city||"")}">
+</div>
+
+<div class="form-group">
+<label>State</label>
+<input name="state" value="${escapeHTML(p.state||"")}">
+</div>
+
+<div class="form-group full">
+<label>Location</label>
+<input name="location" value="${escapeHTML(p.location||"")}">
+</div>
+
+</div>
+
+<button class="btn primary full" style="margin-top:12px">
+SAVE PROFILE
+</button>
+
+</form>
+
+`
+
+);
+
+$("profileForm").addEventListener(
+"submit",
+async e=>{
+
+e.preventDefault();
+
+const data=new FormData(e.target);
+
+try{
+
+await updateDoc(
+doc(db,"users",state.user.uid),
+{
+
+name:data.get("name"),
+phone:data.get("phone"),
+city:data.get("city"),
+state:data.get("state"),
+location:data.get("location"),
+
+updatedAt:serverTimestamp()
+
+}
+);
+
+await updateProfile(
+state.user,
+{
+displayName:data.get("name")
+}
+);
+
+state.profile=(
+await getDoc(
+doc(db,"users",state.user.uid)
+)
+).data();
+
+closeModal();
+
+render();
+
+showToast(
+"Profile updated",
+"success"
+);
+
+}catch(error){
+
+showToast(
+firebaseError(error),
+"error"
+);
+
+}
+
+});
+
+};
+
+
+/* ============================================================
+   NOTIFICATIONS
+============================================================ */
+
+window.showNotifications=async function(){
+
+try{
+
+const snap=await getDocs(
+query(
+collection(db,"notifications"),
+where("userId","==",state.user.uid),
+orderBy("createdAt","desc"),
+limit(30)
+)
+);
+
+const notifications=snap.docs.map(
+d=>({id:d.id,...d.data()})
+);
+
+openModal(
+"Notifications",
+
+notifications.length
+?
+`
+
+<div class="list">
+
+${notifications.map(n=>`
+
+<div class="card">
+
+<strong>
+${escapeHTML(n.title)}
+</strong>
+
+<p class="muted" style="margin-top:5px">
+${escapeHTML(n.body)}
+</p>
+
+${
+!n.read
+?
+`
+<button
+class="btn secondary"
+style="margin-top:8px"
+onclick="markNotification('${n.id}')">
+
+Mark Read
+
+</button>
+`
+:""
+}
+
+</div>
+
+`).join("")}
+
+</div>
+
+`
+:
+`
+<div class="empty">
+
+<strong>No notifications</strong>
+
+You're all caught up.
+
+</div>
+
+`
+
+);
+
+}catch(error){
+
+showToast(firebaseError(error),"error");
+
+}
+
+};
+
+
+window.markNotification=async function(id){
+
+await updateDoc(
+doc(db,"notifications",id),
+{
+read:true
+}
+);
+
+closeModal();
+
+showNotifications();
+
+};
+
+
+/* ============================================================
+   CONFIRM COMPLETION
+============================================================ */
+
+window.confirmCompletion=async function(id){
+
+try{
+
+const req=await getDoc(
+doc(db,"requirements",id)
+);
+
+if(
+!req.exists()||
+req.data().userId!==state.user.uid
+){
+
+throw new Error("Permission denied");
+
+}
+
+await updateDoc(
+doc(db,"requirements",id),
+{
+
+status:"COMPLETED",
+
+completedAt:serverTimestamp(),
+
+updatedAt:serverTimestamp()
+
+}
+);
+
+if(req.data().freelancerId){
+
+await updateDoc(
+doc(db,"freelancers",req.data().freelancerId),
+{
+completedJobs:increment(1)
+}
+);
+
+await addDoc(
+collection(db,"notifications"),
+{
+
+userId:req.data().freelancerId,
+
+type:"completed",
+
+title:"Job completed",
+
+body:"Customer confirmed job completion.",
+
+requirementId:id,
+
+read:false,
+
+createdAt:serverTimestamp()
+
+}
+);
+
+}
+
+showToast(
+"Job marked completed",
+"success"
+);
+
+render();
+
+}catch(error){
+
+showToast(
+error.message||"Could not complete job",
+"error"
+);
+
+}
+
+};
+
+
+/* ============================================================
+   REAL-TIME REQUIREMENTS
+============================================================ */
+
+function startRequirementListener(){
+
+if(!state.user)return;
+
+state.listeners.forEach(
+unsubscribe=>unsubscribe()
+);
+
+state.listeners=[];
+
+let q;
+
+if(state.role==="user"){
+
+q=query(
+collection(db,"requirements"),
+where("userId","==",state.user.uid),
+orderBy("createdAt","desc")
+);
+
+}else{
+
+q=query(
+collection(db,"requirements"),
+where("status","==","OPEN"),
+orderBy("createdAt","desc"),
+limit(100)
+);
+
+}
+
+const unsubscribe=onSnapshot(
+q,
+snapshot=>{
+
+state.requirements=snapshot.docs.map(
+d=>({
+id:d.id,
+...d.data()
+})
+);
+
+if(
+state.role==="user" &&
+["home","requirements"].includes(state.page)
+){
+
+render();
+
+}
+
+if(
+state.role==="freelancer" &&
+["home","jobs"].includes(state.page)
+){
+
+render();
+
+}
+
+}
+);
+
+state.listeners.push(unsubscribe);
+
+}
+
+
+/* ============================================================
+   PAGE EVENTS
+============================================================ */
+
+function attachPageEvents(){
+
+startRequirementListener();
+
+if($("jobSearch")){
+
+$("jobSearch").addEventListener(
+"input",
+e=>{
+
+state.search=e.target.value;
+
+render();
+
+}
+);
+
+}
+
+if($("jobCategory")){
+
+$("jobCategory").addEventListener(
+"change",
+e=>{
+
+state.category=e.target.value;
+
+render();
+
+}
+);
+
+}
+
+if(state.page==="myjobs"){
+
+loadMyJobs();
+
+}
+
+}
+
+
+/* ============================================================
+   LOAD FREELANCER JOBS
+============================================================ */
+
+async function loadMyJobs(){
+
+const box=$("myJobsList");
+
+if(!box)return;
+
+try{
+
+const snap=await getDocs(
+query(
+collection(db,"offers"),
+where(
+"freelancerId",
+"==",
+state.user.uid
+),
+orderBy("createdAt","desc")
+)
+);
+
+const offers=snap.docs.map(
+d=>({
+id:d.id,
+...d.data()
+})
+);
+
+box.innerHTML=offers.length
+?
+`
+<div class="list">
+
+${offers.map(o=>`
+
+<div class="card">
+
+<div class="job-header">
+
+<div>
+
+<strong>
+${escapeHTML(o.status)}
+</strong>
+
+<p class="muted">
+${escapeHTML(o.message||"")}
+</p>
+
+</div>
+
+<div class="price">
+₹${Number(o.proposedPrice||0).toLocaleString("en-IN")}
+</div>
+
+</div>
+
+<div class="actions">
+
+${
+o.status==="ACCEPTED"
+?
+`
+<button
+class="btn primary"
+onclick="openChat(
+'${o.userId}',
+'${o.freelancerId}',
+'${o.requirementId}'
+)">
+
+💬 CHAT
+
+</button>
+
+<button
+class="btn green"
+onclick="freelancerComplete('${o.requirementId}')">
+
+WORK COMPLETED
+
+</button>
+`
+:
+""
+}
+
+</div>
+
+</div>
+
+`).join("")}
+
+</div>
+`
+:
+`
+<div class="card empty">
+
+<strong>No jobs yet</strong>
+
+Go to Jobs and send your first offer.
+
+</div>
+`;
+
+}catch(error){
+
+console.error(error);
+
+box.innerHTML=`
+
+<div class="card empty">
+
+<strong>Unable to load jobs</strong>
+
+${escapeHTML(error.message)}
+
+</div>
+
+`;
+
+}
+
+}
+
+
+/* ============================================================
+   FREELANCER COMPLETE
+============================================================ */
+
+window.freelancerComplete=async function(id){
+
+try{
+
+const req=await getDoc(
+doc(db,"requirements",id)
+);
+
+if(
+!req.exists()||
+req.data().freelancerId!==state.user.uid
+){
+
+throw new Error("Permission denied");
+
+}
+
+await updateDoc(
+doc(db,"requirements",id),
+{
+
+completionRequested:true,
+
+updatedAt:serverTimestamp()
+
+}
+);
+
+await addDoc(
+collection(db,"notifications"),
+{
+
+userId:req.data().userId,
+
+type:"completion",
+
+title:"Work completed",
+
+body:"Freelancer marked the work as completed. Please confirm.",
+
+requirementId:id,
+
+read:false,
+
+createdAt:serverTimestamp()
+
+}
+);
+
+showToast(
+"Completion request sent",
+"success"
+);
+
+}catch(error){
+
+showToast(
+error.message||"Unable to send completion",
+"error"
+);
+
+}
+
+};
+
+
+/* ============================================================
+   MODAL
+============================================================ */
+
+function openModal(title,content){
+
+$("modal").innerHTML=`
+
+<div class="modal">
+
+<div class="modal-box">
+
+<div class="modal-head">
+
+<h3>${escapeHTML(title)}</h3>
+
+<button
+class="close"
+onclick="closeModal()">
+
+✕
+
+</button>
+
+</div>
+
+${content}
+
+</div>
+
+</div>
+
+`;
+
+}
+
+</script>
+
+</body>
+</html>
