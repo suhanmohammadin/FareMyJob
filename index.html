@@ -620,6 +620,12 @@ align-items:flex-start
 .hero{padding:35px 5px 25px}
 }
 </style>
+
+<style id="simple-ui">
+/* SIMPLE UI OVERRIDES */
+.sidebar{display:none!important}.layout{display:block!important;max-width:1050px}.main{padding:18px 12px 88px}.topbar{position:sticky}.bottom-nav{display:grid!important}.bottom-nav button{font-size:11px}.page-title h2{font-size:24px}.card{box-shadow:0 2px 10px rgba(0,0,0,.035)}.job-description{font-size:14px}.actions .btn{min-height:40px}.offer{align-items:flex-start}.modal{align-items:flex-end}.modal-box{border-radius:20px 20px 0 0}.nav-btn{display:none!important}
+.simple-flow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.simple-flow span{background:#f3f4f6;padding:7px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+</style>
 </head>
 
 <body>
@@ -1159,6 +1165,7 @@ state.page="home";
 
 $("landing").classList.add("hidden");
 
+startRequirementListener();
 render();
 
 startRequirementListener();
@@ -1428,7 +1435,7 @@ ${state.requirements.length}
 </div>
 
 <div class="card">
-
+<div class="simple-flow">${state.role==="user"?"<span>1 Post Job</span><span>2 Get Offers</span><span>3 Accept</span><span>4 Chat</span><span>5 Complete</span>":"<span>1 Find Job</span><span>2 Send Offer</span><span>3 Get Accepted</span><span>4 Chat</span><span>5 Complete</span>"}</div>
 <h3>
 ${state.role==="user"
 ?"How TaskConnect works"
@@ -2770,7 +2777,7 @@ showToast(firebaseError(error),"error");
    MY JOBS
 ============================================================ */
 
-async function myJobsPage(){
+function myJobsPage(){
 
 return`
 
@@ -3427,72 +3434,21 @@ function startRequirementListener(){
 
 if(!state.user)return;
 
-// Keep exactly one requirements listener for the current signed-in user.
-state.listeners.forEach(unsubscribe=>unsubscribe());
+state.listeners.forEach(fn=>fn());
 state.listeners=[];
 
 let q;
+if(state.role==="user") q=query(collection(db,"requirements"),where("userId","==",state.user.uid));
+else q=query(collection(db,"requirements"),where("status","==","OPEN"));
 
-if(state.role==="user"){
-
-q=query(
-collection(db,"requirements"),
-where("userId","==",state.user.uid)
-);
-
-}else{
-
-q=query(
-collection(db,"requirements"),
-where("status","==","OPEN"),
-limit(100)
-);
-
-}
-
-const unsubscribe=onSnapshot(
-q,
-snapshot=>{
-
-state.requirements=snapshot.docs.map(
-d=>({
-id:d.id,
-...d.data()
-})
-).sort((a,b)=>{
-const at=a.createdAt?.toMillis?.()||a.createdAt?.seconds*1000||0;
-const bt=b.createdAt?.toMillis?.()||b.createdAt?.seconds*1000||0;
-return bt-at;
+const unsubscribe=onSnapshot(q,snapshot=>{
+state.requirements=snapshot.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
+const aa=a.createdAt?.seconds||0,bb=b.createdAt?.seconds||0;return bb-aa;
 });
-
-if(
-state.role==="user" &&
-["home","requirements"].includes(state.page)
-){
-
-render();
-
-}
-
-if(
-state.role==="freelancer" &&
-["home","jobs"].includes(state.page)
-){
-
-render();
-
-}
-
-},error=>{
-console.error("Requirement listener error:",error);
-showToast(firebaseError(error),"error");
-}
-);
-
+if(["home","requirements","jobs","myjobs"].includes(state.page)) render();
+},error=>{console.error(error);showToast(firebaseError(error),"error")});
 state.listeners.push(unsubscribe);
-
 }
-
 
 /* ============================================================
    PAGE EVENTS
