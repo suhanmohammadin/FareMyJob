@@ -797,7 +797,7 @@ A simple marketplace connecting customers with trusted freelancers.
 <div class="role-grid">
 
 <button class="role" onclick="showAuth('user','register')">
-<div class="role-icon">👤</div>
+<div class="role-icon">��</div>
 <h3>USER</h3>
 <p>
 Post your requirement, receive freelancer offers,
@@ -806,7 +806,7 @@ choose the best freelancer and complete the job.
 </button>
 
 <button class="role" onclick="showAuth('freelancer','register')">
-<div class="role-icon">🧑‍💻</div>
+<div class="role-icon">��‍��</div>
 <h3>FREELANCER</h3>
 <p>
 Find available jobs, send offers, chat with customers
@@ -1124,6 +1124,9 @@ state.user=null;
 state.profile=null;
 state.role=null;
 
+state.listeners.forEach(unsubscribe=>unsubscribe());
+state.listeners=[];
+
 $("app").innerHTML="";
 showLanding();
 
@@ -1139,6 +1142,8 @@ doc(db,"users",user.uid)
 
 if(!profile.exists()){
 
+state.listeners.forEach(unsubscribe=>unsubscribe());
+state.listeners=[];
 await signOut(auth);
 
 showToast("User profile not found.","error");
@@ -1155,6 +1160,8 @@ state.page="home";
 $("landing").classList.add("hidden");
 
 render();
+
+startRequirementListener();
 
 }catch(error){
 
@@ -1271,11 +1278,11 @@ TaskConnect
 <div class="top-actions">
 
 <button class="icon-btn" onclick="showNotifications()">
-🔔
+��
 </button>
 
 <button class="icon-btn" onclick="go('profile')">
-👤
+��
 </button>
 
 </div>
@@ -1357,7 +1364,7 @@ return`
 
 <div>
 
-<h2>Hello ${escapeHTML(firstName)} 👋</h2>
+<h2>Hello ${escapeHTML(firstName)} ��</h2>
 
 <p class="muted">
 ${escapeHTML(state.profile.city||"Welcome to TaskConnect")}
@@ -1390,7 +1397,7 @@ ${state.role==="user"?"USER":"FREELANCER"}
 </div>
 </div>
 
-<div class="stat-icon">👤</div>
+<div class="stat-icon">��</div>
 
 </div>
 
@@ -1403,7 +1410,7 @@ ${state.requirements.length}
 </div>
 </div>
 
-<div class="stat-icon">📋</div>
+<div class="stat-icon">��</div>
 
 </div>
 
@@ -1881,9 +1888,9 @@ ${escapeHTML(r.description)}
 </div>
 
 <div class="meta">
-📍 ${escapeHTML(r.city||r.location||"")}
+�� ${escapeHTML(r.city||r.location||"")}
 &nbsp; · &nbsp;
-📅 ${escapeHTML(r.preferredDate||"Flexible")}
+�� ${escapeHTML(r.preferredDate||"Flexible")}
 </div>
 
 ${
@@ -1962,7 +1969,7 @@ r.status==="IN_PROGRESS"&&r.freelancerId
 class="btn primary"
 onclick="openChat('${r.userId}','${r.freelancerId}','${r.id}')">
 
-💬 Chat
+�� Chat
 
 </button>
 `
@@ -2145,7 +2152,7 @@ Requirements posted by customers.
 
 <div class="search-box">
 
-<span>🔍</span>
+<span>��</span>
 
 <input
 id="jobSearch"
@@ -2234,9 +2241,9 @@ ${escapeHTML(r.description)}
 </div>
 
 <div class="meta">
-📍 ${escapeHTML(r.city||r.location||"")}
+�� ${escapeHTML(r.city||r.location||"")}
 &nbsp; · &nbsp;
-📅 ${escapeHTML(r.preferredDate||"Flexible")}
+�� ${escapeHTML(r.preferredDate||"Flexible")}
 </div>
 
 <div class="actions">
@@ -2517,8 +2524,7 @@ window.viewOffers=async function(requirementId){
 const snap=await getDocs(
 query(
 collection(db,"offers"),
-where("requirementId","==",requirementId),
-orderBy("createdAt","desc")
+where("requirementId","==",requirementId)
 )
 );
 
@@ -2600,7 +2606,7 @@ o.status==="ACCEPTED"
 class="btn primary"
 onclick="closeModal();openChat('${o.userId}','${o.freelancerId}','${o.requirementId}')">
 
-💬 CHAT
+�� CHAT
 
 </button>
 `
@@ -3237,7 +3243,6 @@ const snap=await getDocs(
 query(
 collection(db,"notifications"),
 where("userId","==",state.user.uid),
-orderBy("createdAt","desc"),
 limit(30)
 )
 );
@@ -3422,10 +3427,8 @@ function startRequirementListener(){
 
 if(!state.user)return;
 
-state.listeners.forEach(
-unsubscribe=>unsubscribe()
-);
-
+// Keep exactly one requirements listener for the current signed-in user.
+state.listeners.forEach(unsubscribe=>unsubscribe());
 state.listeners=[];
 
 let q;
@@ -3434,8 +3437,7 @@ if(state.role==="user"){
 
 q=query(
 collection(db,"requirements"),
-where("userId","==",state.user.uid),
-orderBy("createdAt","desc")
+where("userId","==",state.user.uid)
 );
 
 }else{
@@ -3443,7 +3445,6 @@ orderBy("createdAt","desc")
 q=query(
 collection(db,"requirements"),
 where("status","==","OPEN"),
-orderBy("createdAt","desc"),
 limit(100)
 );
 
@@ -3458,7 +3459,11 @@ d=>({
 id:d.id,
 ...d.data()
 })
-);
+).sort((a,b)=>{
+const at=a.createdAt?.toMillis?.()||a.createdAt?.seconds*1000||0;
+const bt=b.createdAt?.toMillis?.()||b.createdAt?.seconds*1000||0;
+return bt-at;
+});
 
 if(
 state.role==="user" &&
@@ -3478,6 +3483,9 @@ render();
 
 }
 
+},error=>{
+console.error("Requirement listener error:",error);
+showToast(firebaseError(error),"error");
 }
 );
 
@@ -3491,8 +3499,6 @@ state.listeners.push(unsubscribe);
 ============================================================ */
 
 function attachPageEvents(){
-
-startRequirementListener();
 
 if($("jobSearch")){
 
@@ -3552,8 +3558,7 @@ where(
 "freelancerId",
 "==",
 state.user.uid
-),
-orderBy("createdAt","desc")
+)
 )
 );
 
@@ -3562,7 +3567,11 @@ d=>({
 id:d.id,
 ...d.data()
 })
-);
+).sort((a,b)=>{
+const at=a.createdAt?.toMillis?.()||a.createdAt?.seconds*1000||0;
+const bt=b.createdAt?.toMillis?.()||b.createdAt?.seconds*1000||0;
+return bt-at;
+});
 
 box.innerHTML=offers.length
 ?
@@ -3607,7 +3616,7 @@ onclick="openChat(
 '${o.requirementId}'
 )">
 
-💬 CHAT
+�� CHAT
 
 </button>
 
