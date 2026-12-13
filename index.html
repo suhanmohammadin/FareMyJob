@@ -430,7 +430,7 @@
         <div id="tab-specials" class="admin-tab-panel hidden space-y-5">
           <!-- Add Special -->
           <div class="p-4 rounded-2xl bg-brand-card border border-white/10 space-y-3">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">+ Add Today's Special / Combo Offer</h3>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-brand-gold">+ Add Opening Special / Combo Offer</h3>
             <form id="addSpecialForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
               <input id="newSpecialTitle" type="text" required placeholder="Offer Title (e.g., Sunday Family Combo)" class="lg:col-span-2 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
               <input id="newSpecialDesc" type="text" required placeholder="Details (e.g., 1kg Chicken + 500g Mutton)" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white focus:outline-none focus:border-brand-gold" />
@@ -1306,7 +1306,7 @@ service cloud.firestore {
                       <span class="px-3 py-1 rounded-full bg-brand-gold text-black text-xs font-black uppercase tracking-wider shadow">
                         ${saved > 0 ? 'SAVE ' + curr + saved : 'HOT DEAL'}
                       </span>
-                      <span class="text-xs font-bold uppercase tracking-widest text-red-300">Today Only</span>
+                      <span class="text-xs font-bold uppercase tracking-widest text-red-300">Exclusive</span>
                     </div>
                     <h3 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide text-white leading-tight">${esc(sp.title)}</h3>
                     <p class="text-sm sm:text-base text-slate-300 mt-2.5 leading-relaxed">${esc(sp.desc)}</p>
@@ -1332,7 +1332,7 @@ service cloud.firestore {
               <div class="flex items-center gap-3">
                 <span class="text-2xl sm:text-3xl">🔥</span>
                 <div>
-                  <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider text-white leading-none">Today's Specials &amp; Combo Offers</h2>
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider text-white leading-none">Opening Specials &amp; Combo Offers</h2>
                   <p class="text-xs sm:text-sm text-amber-200 font-medium mt-0.5">Freshly packed value combos — cut to order</p>
                 </div>
               </div>
