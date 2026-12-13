@@ -39,7 +39,6 @@
 
   <!-- Firebase v10.12.2 COMPAT SDK (Works on file://, Android Acode, Smart TVs, WebViews, Iframes) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <style>
@@ -167,9 +166,6 @@
           </svg>
         </button>
 
-        <!-- Current store account -->
-        <button id="btnStoreLogout" type="button" title="Switch store account" class="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-bold text-slate-200">Logout</button>
-
         <!-- Admin Lock Button (Shortcut: Alt + A) -->
         <button id="btnAdminLock" type="button" title="Admin Panel (Shortcut: Alt + A)" class="p-2.5 rounded-xl bg-brand-crimson/25 hover:bg-brand-crimson/45 border border-brand-crimson/55 text-red-100 hover:text-white transition active:scale-95 flex items-center gap-1.5">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -261,7 +257,7 @@
           </div>
           <div class="p-3 rounded-xl bg-black/35 border border-white/10">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Document Path</div>
-            <div class="text-xs font-mono font-bold text-white mt-1">stores/{your-user-id}/data/display</div>
+            <div class="text-xs font-mono font-bold text-white mt-1">ks_meats/store_display</div>
           </div>
         </div>
 
@@ -602,7 +598,7 @@
               </div>
               <div class="p-3 rounded-xl bg-black/35 border border-white/10">
                 <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Document Path</div>
-                <div class="text-sm font-mono font-bold text-white mt-1">stores/{your-user-id}/data/display</div>
+                <div class="text-sm font-mono font-bold text-white mt-1">ks_meats/store_display</div>
               </div>
               <div class="p-3 rounded-xl bg-black/35 border border-white/10">
                 <div class="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">Last Synced</div>
@@ -627,9 +623,8 @@
               <pre id="firestoreRulesCode" class="text-xs font-mono text-emerald-300 bg-black/60 p-3 rounded-lg overflow-x-auto leading-relaxed">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /stores/{storeId}/data/{document} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == storeId;
+    match /ks_meats/{document=**} {
+      allow read, write: if true;
     }
   }
 }</pre>
@@ -664,37 +659,6 @@ service cloud.firestore {
   </div>
 
 
-
-  <!-- MULTI-STORE ACCOUNT LOGIN -->
-  <div id="storeAuthModal" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#080A10] p-4">
-    <div class="w-full max-w-md rounded-3xl border border-white/10 bg-[#141821] p-6 sm:p-8 shadow-2xl">
-      <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-600 text-2xl font-black">KS</div>
-      <h2 class="text-center font-display text-3xl font-bold text-white">STORE LOGIN</h2>
-      <p class="mt-2 text-center text-sm text-slate-400">Sign in to manage your store's private inventory.</p>
-      <div class="mt-6 flex rounded-xl bg-black/30 p-1">
-        <button id="authSignInTab" type="button" class="flex-1 rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">Login</button>
-        <button id="authSignUpTab" type="button" class="flex-1 rounded-lg px-3 py-2 text-sm font-bold text-slate-300">Create Store</button>
-      </div>
-      <form id="storeAuthForm" class="mt-5 space-y-3">
-        <div id="authStoreNameWrap" class="hidden">
-          <label class="mb-1 block text-xs font-semibold text-slate-300">Store name</label>
-          <input id="authStoreName" type="text" maxlength="60" placeholder="e.g. KS Meat Mart - Branch 2" class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-300">Email address</label>
-          <input id="authEmail" type="email" required autocomplete="username" placeholder="store@example.com" class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-300">Password</label>
-          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters" class="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400" />
-        </div>
-        <p id="authError" class="min-h-5 text-xs font-semibold text-red-400"></p>
-        <button id="authSubmit" type="submit" class="w-full rounded-xl bg-red-600 px-4 py-3 font-bold text-white transition hover:bg-red-500">Login to Store</button>
-      </form>
-      <p class="mt-4 text-center text-[11px] leading-relaxed text-slate-500">Each account has its own private products, prices, stock and store settings. Use the same account on the store display and admin device.</p>
-    </div>
-  </div>
-
   <!-- =====================================================================
        TOAST NOTIFICATION BANNER
        ===================================================================== -->
@@ -726,11 +690,6 @@ service cloud.firestore {
       };
 
       const STORAGE_KEY = 'ks_meats_display_v3';
-      let activeStoreUid = null;
-      let auth = null;
-      let authMode = 'signin';
-      let authReady = false;
-      function accountStorageKey() { return STORAGE_KEY + '_' + (activeStoreUid || 'guest'); }
 
       const SLIDE_META = [
         { id: 'chicken',  label: '1. Chicken & Poultry' },
@@ -853,7 +812,7 @@ service cloud.firestore {
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(accountStorageKey());
+          const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return cloneObj(DEFAULT_STATE);
           return mergeWithDefaults(JSON.parse(raw));
         } catch (err) {
@@ -864,7 +823,7 @@ service cloud.firestore {
 
       function saveLocalCache() {
         try {
-          localStorage.setItem(accountStorageKey(), JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
           console.error('saveLocalCache error:', err);
           showToast('Local storage full — try a smaller logo image.', true);
@@ -875,12 +834,10 @@ service cloud.firestore {
       let activeCategoryFilter = 'all';
 
       // ===================================================================
-      // 4. MULTI-STORE FIREBASE AUTH + PRIVATE FIRESTORE DATA
-      // Each Firebase Auth UID owns stores/{uid}/data/display.
+      // 4. FIREBASE CLOUD FIRESTORE (COMPAT V10.12.2 + LONG POLLING)
       // ===================================================================
       let db = null;
       let storeDocRef = null;
-      let unsubscribeStoreSnapshot = null;
       let lastLocalWriteTs = 0;
       let hasInitialSnapshot = false;
       let lastSyncError = null;
@@ -888,17 +845,23 @@ service cloud.firestore {
       let lastSyncedTimeStr = 'Waiting...';
 
       function getErrorFixHint(code) {
-        if (code === 'permission-denied') return 'Publish the owner-only Firestore rules shown in Admin → Cloud Sync.';
-        if (code === 'not-found' || code === 'failed-precondition') return 'Create a Cloud Firestore database in Firebase Console.';
-        if (code === 'unavailable') return 'Check your internet connection.';
-        return 'Check Firebase Authentication, Firestore setup and the published security rules.';
+        if (code === 'permission-denied') {
+          return 'Fix: Open Firebase Console → Firestore Database → Rules, paste the rules shown in Admin → Cloud Sync, and click Publish.';
+        }
+        if (code === 'not-found' || code === 'failed-precondition') {
+          return 'Fix: Open Firebase Console → Build → Firestore Database → Click "Create database" (Start in test mode).';
+        }
+        if (code === 'unavailable') {
+          return 'Fix: Check your internet connection. The display will automatically reconnect and sync when online.';
+        }
+        return 'Fix: Verify Firestore Database is created in project "ksmm-display" and security rules allow read/write on ks_meats/store_display.';
       }
 
       function setSyncStatus(mode, errObj) {
         currentSyncMode = mode;
         const pill = document.getElementById('btnSyncPill');
         const dot = document.getElementById('syncStatusDot');
-        const status = document.getElementById('syncStatusText');
+        const text = document.getElementById('syncStatusText');
         const admStatus = document.getElementById('adminSyncStatus');
         const admErrBox = document.getElementById('adminSyncErrorBox');
         const admErrText = document.getElementById('adminSyncErrorText');
@@ -911,29 +874,49 @@ service cloud.firestore {
         let label = 'SYNCING...';
         let pillCls = 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-300';
         let dotCls = 'bg-amber-400 animate-pulse';
-        let statusCls = 'text-amber-300';
+        let statusTextCls = 'text-amber-300';
 
         if (mode === 'live') {
-          lastSyncError = null; label = 'LIVE SYNC';
+          lastSyncError = null;
+          label = 'LIVE SYNC';
           pillCls = 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/40 text-emerald-300';
-          dotCls = 'bg-emerald-400 animate-pulse'; statusCls = 'text-emerald-400';
-        } else if (mode === 'rules' || mode === 'nodb' || mode === 'local') {
-          label = mode === 'rules' ? 'RULES BLOCKED' : mode === 'nodb' ? 'DB NOT CREATED' : 'LOCAL MODE';
-          pillCls = 'bg-red-500/15 border-red-400/40 text-red-300';
-          dotCls = 'bg-red-400'; statusCls = 'text-red-400';
+          dotCls = 'bg-emerald-400 animate-pulse';
+          statusTextCls = 'text-emerald-400';
+        } else if (mode === 'rules') {
+          label = 'RULES BLOCKED';
+          pillCls = 'bg-red-500/20 hover:bg-red-500/30 border-red-400/50 text-red-200';
+          dotCls = 'bg-red-400';
+          statusTextCls = 'text-red-400';
+        } else if (mode === 'nodb') {
+          label = 'DB NOT CREATED';
+          pillCls = 'bg-red-500/20 hover:bg-red-500/30 border-red-400/50 text-red-200';
+          dotCls = 'bg-red-400';
+          statusTextCls = 'text-red-400';
+        } else if (mode === 'local') {
+          label = 'LOCAL MODE';
+          pillCls = 'bg-red-500/15 hover:bg-red-500/25 border-red-400/40 text-red-300';
+          dotCls = 'bg-red-400';
+          statusTextCls = 'text-red-400';
         }
-        if (pill) pill.className = 'flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95 cursor-pointer ' + pillCls;
-        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full ' + dotCls;
-        if (status) status.textContent = label;
-        [admStatus, diagStatus].forEach(el => { if (el) { el.textContent = label; el.className = 'text-sm font-extrabold mt-1 ' + statusCls; } });
+
+        if (pill) pill.className = `flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border text-[11px] sm:text-xs font-extrabold uppercase tracking-wider shrink-0 transition active:scale-95 cursor-pointer ${pillCls}`;
+        if (dot) dot.className = `w-2.5 h-2.5 rounded-full ${dotCls}`;
+        if (text) text.textContent = label;
+        if (admStatus) { admStatus.textContent = label; admStatus.className = `text-sm font-extrabold mt-1 ${statusTextCls}`; }
+        if (diagStatus) { diagStatus.textContent = label; diagStatus.className = `text-sm font-extrabold mt-1 ${statusTextCls}`; }
+
         if (errObj) {
           lastSyncError = errObj;
-          const msg = '[' + (errObj.code || 'error') + '] ' + (errObj.message || String(errObj));
-          if (admErrBox && admErrText) { admErrText.textContent = msg; admErrBox.classList.remove('hidden'); }
+          const code = errObj.code || 'error';
+          const msg = errObj.message || String(errObj);
+          if (admErrBox && admErrText) {
+            admErrText.textContent = `[${code}] ${msg}`;
+            admErrBox.classList.remove('hidden');
+          }
           if (diagErrBox && diagErrTitle && diagErrDetail && diagFixSteps) {
-            diagErrTitle.textContent = 'Firebase Error';
+            diagErrTitle.textContent = `Firebase Error (${code})`;
             diagErrDetail.textContent = msg;
-            diagFixSteps.textContent = getErrorFixHint(errObj.code);
+            diagFixSteps.textContent = getErrorFixHint(code);
             diagErrBox.classList.remove('hidden');
           }
         } else if (mode === 'live') {
@@ -943,236 +926,139 @@ service cloud.firestore {
       }
 
       function classifyFirebaseError(err) {
-        const code = String(err && err.code || '').toLowerCase();
-        const msg = String(err && err.message || '').toLowerCase();
+        const code = (err && err.code) ? String(err.code).toLowerCase() : '';
+        const msg = (err && err.message) ? String(err.message).toLowerCase() : '';
         if (code.includes('permission-denied') || msg.includes('permission')) return 'rules';
         if (code.includes('not-found') || msg.includes('database (default) does not exist')) return 'nodb';
         return 'local';
       }
 
       function markLastSynced(ts) {
-        lastSyncedTimeStr = new Date(ts || Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
-        const a = document.getElementById('adminLastSynced');
-        const b = document.getElementById('diagLastSynced');
-        if (a) a.textContent = lastSyncedTimeStr;
-        if (b) b.textContent = lastSyncedTimeStr;
+        lastSyncedTimeStr = new Date(ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const el1 = document.getElementById('adminLastSynced');
+        const el2 = document.getElementById('diagLastSynced');
+        if (el1) el1.textContent = lastSyncedTimeStr;
+        if (el2) el2.textContent = lastSyncedTimeStr;
       }
 
       async function pushStateToCloud(showFeedback) {
-        if (!storeDocRef || !auth || !auth.currentUser) {
-          if (showFeedback) showToast('Please log in to sync this store.', true);
+        if (!storeDocRef) {
+          setSyncStatus('local', { code: 'not-initialized', message: 'Firebase SDK not loaded (offline or blocked).' });
+          if (showFeedback) showToast('Saved locally (Firebase offline).', true);
           return false;
         }
         try {
           setSyncStatus('syncing');
-          const now = Date.now();
-          lastLocalWriteTs = now;
+          const nowTs = Date.now();
+          lastLocalWriteTs = nowTs;
           const payload = cloneObj(state);
-          payload.updatedAt = now;
-          payload.ownerUid = activeStoreUid;
+          payload.updatedAt = nowTs;
           await storeDocRef.set(payload);
           setSyncStatus('live');
-          markLastSynced(now);
-          if (showFeedback) showToast('This store inventory synced to cloud!');
+          markLastSynced(nowTs);
+          if (showFeedback) showToast('Synced to Firebase Cloud!');
           return true;
         } catch (err) {
           console.error('Firestore write error:', err);
           setSyncStatus(classifyFirebaseError(err), err);
-          if (showFeedback) showToast('Cloud sync failed: ' + (err.code || 'error'), true);
+          if (showFeedback) showToast('Saved locally — Cloud sync error: ' + (err.code || 'failed'), true);
           return false;
         }
       }
 
       async function pullLatestFromCloud() {
-        if (!storeDocRef) { showToast('Log in first.', true); return; }
+        if (!storeDocRef) {
+          showToast('Firebase not connected.', true);
+          return;
+        }
         try {
           setSyncStatus('syncing');
-          const snap = await storeDocRef.get();
-          if (snap.exists) {
-            state = mergeWithDefaults(snap.data());
+          const docSnap = await storeDocRef.get();
+          if (docSnap.exists) {
+            const remoteData = docSnap.data();
+            state = mergeWithDefaults(remoteData);
             saveLocalCache();
             renderAll();
             if (!adminModal.classList.contains('hidden')) populateAdminUI();
             setSyncStatus('live');
-            markLastSynced(snap.data().updatedAt || Date.now());
-            showToast('This store inventory loaded from cloud.');
+            markLastSynced(remoteData.updatedAt || Date.now());
+            showToast('Pulled latest data from Cloud!');
           } else {
             await pushStateToCloud(true);
           }
         } catch (err) {
+          console.error('Firestore get error:', err);
           setSyncStatus(classifyFirebaseError(err), err);
-          showToast('Cloud pull failed: ' + (err.code || 'error'), true);
+          showToast('Pull failed: ' + (err.code || 'error'), true);
         }
       }
 
       function saveState(syncToCloud) {
         saveLocalCache();
-        if (syncToCloud !== false) pushStateToCloud(false);
-      }
-
-      function showAuthModal(message) {
-        const modal = document.getElementById('storeAuthModal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        document.getElementById('authError').textContent = message || '';
-      }
-
-      function hideAuthModal() {
-        const modal = document.getElementById('storeAuthModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      function setAuthMode(mode) {
-        authMode = mode;
-        const signup = mode === 'signup';
-        document.getElementById('authStoreNameWrap').classList.toggle('hidden', !signup);
-        document.getElementById('authStoreName').required = signup;
-        document.getElementById('authSubmit').textContent = signup ? 'Create Store Account' : 'Login to Store';
-        document.getElementById('authSignInTab').className = 'flex-1 rounded-lg px-3 py-2 text-sm font-bold ' + (!signup ? 'bg-red-600 text-white' : 'text-slate-300');
-        document.getElementById('authSignUpTab').className = 'flex-1 rounded-lg px-3 py-2 text-sm font-bold ' + (signup ? 'bg-red-600 text-white' : 'text-slate-300');
-        document.getElementById('authError').textContent = '';
-        document.getElementById('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
-      }
-
-      async function connectStoreAccount(user, isNewAccount) {
-        activeStoreUid = user.uid;
-        hasInitialSnapshot = false;
-        if (unsubscribeStoreSnapshot) { unsubscribeStoreSnapshot(); unsubscribeStoreSnapshot = null; }
-
-        // Keep each account's browser cache separate. Existing KS data is migrated
-        // only for the first account on this browser, never copied between accounts.
-        const accountKey = accountStorageKey();
-        const existingAccountCache = localStorage.getItem(accountKey);
-        if (!existingAccountCache && !localStorage.getItem('ks_meats_first_account_migrated')) {
-          const legacy = localStorage.getItem(STORAGE_KEY);
-          if (legacy) {
-            localStorage.setItem(accountKey, legacy);
-            localStorage.setItem('ks_meats_first_account_migrated', '1');
-          }
+        if (syncToCloud !== false) {
+          pushStateToCloud(false);
         }
-        state = loadState();
-        storeDocRef = db.collection('stores').doc(user.uid).collection('data').doc('display');
-
-        if (isNewAccount) {
-          const requestedName = document.getElementById('authStoreName').value.trim();
-          if (requestedName) state.store.name = requestedName;
-          state.pin = '1191';
-        }
-
-        document.getElementById('btnStoreLogout').textContent = 'Logout · ' + (user.email || 'Store');
-        hideAuthModal();
-        renderAll();
-
-        unsubscribeStoreSnapshot = storeDocRef.onSnapshot(function(snap) {
-          try {
-            if (!snap.exists) {
-              if (isNewAccount) state.store.name = state.store.name || 'My Store';
-              pushStateToCloud(false);
-              hasInitialSnapshot = true;
-              return;
-            }
-            const remote = snap.data();
-            if (remote.ownerUid && remote.ownerUid !== user.uid) {
-              showAuthModal('This store data does not belong to this account.');
-              return;
-            }
-            const ownEcho = Boolean(remote.updatedAt && remote.updatedAt === lastLocalWriteTs);
-            state = mergeWithDefaults(remote);
-            saveLocalCache();
-            renderAll();
-            if (!adminModal.classList.contains('hidden') && !ownEcho) populateAdminUI();
-            setSyncStatus('live');
-            markLastSynced(remote.updatedAt || Date.now());
-            if (hasInitialSnapshot && !ownEcho) showToast('This store inventory updated live.');
-            hasInitialSnapshot = true;
-          } catch (err) { console.error('Store snapshot error:', err); }
-        }, function(err) {
-          setSyncStatus(classifyFirebaseError(err), err);
-        });
       }
 
       function initFirebaseSync() {
         try {
-          if (!window.firebase || !firebase.auth || !firebase.firestore) {
-            setSyncStatus('local', {code:'sdk-unavailable',message:'Firebase SDK could not load.'});
-            showAuthModal('Firebase could not load. Check your internet connection and refresh.');
+          if (typeof window.firebase === 'undefined' || !window.firebase.firestore) {
+            setSyncStatus('local', { code: 'sdk-unavailable', message: 'Firebase CDN scripts could not be loaded. Running in offline Local Mode.' });
             return;
           }
-          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-          db = firebase.firestore();
-          auth = firebase.auth();
-          try { db.settings({experimentalForceLongPolling:true}); } catch (e) {}
-          auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});
-          auth.onAuthStateChanged(async function(user) {
-            if (!user) {
-              activeStoreUid = null;
-              storeDocRef = null;
-              if (unsubscribeStoreSnapshot) { unsubscribeStoreSnapshot(); unsubscribeStoreSnapshot = null; }
-              state = cloneObj(DEFAULT_STATE);
-              renderAll();
-              showAuthModal('');
-              authReady = true;
-              return;
-            }
-            try {
-              await connectStoreAccount(user, false);
-              authReady = true;
-            } catch (err) {
-              showAuthModal(err.message || 'Could not open this store account.');
-            }
-          });
 
-          document.getElementById('authSignInTab').addEventListener('click', function(){setAuthMode('signin');});
-          document.getElementById('authSignUpTab').addEventListener('click', function(){setAuthMode('signup');});
-          document.getElementById('storeAuthForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const email = document.getElementById('authEmail').value.trim();
-            const password = document.getElementById('authPassword').value;
-            const button = document.getElementById('authSubmit');
-            const error = document.getElementById('authError');
-            error.textContent = '';
-            button.disabled = true;
-            button.textContent = 'Please wait...';
-            try {
-              if (authMode === 'signup') {
-                const name = document.getElementById('authStoreName').value.trim();
-                if (!name) throw new Error('Enter your store name.');
-                const credential = await auth.createUserWithEmailAndPassword(email, password);
-                state = cloneObj(DEFAULT_STATE);
-                state.store.name = name;
-                await connectStoreAccount(credential.user, true);
-                await pushStateToCloud(false);
-              } else {
-                await auth.signInWithEmailAndPassword(email, password);
+          setSyncStatus('syncing');
+          if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+          }
+          db = firebase.firestore();
+          // Critical fix: force long polling so onSnapshot never hangs in iframes, TV browsers, or mobile networks
+          try {
+            db.settings({ experimentalForceLongPolling: true });
+          } catch (settingsErr) {
+            console.warn('Firestore settings warning:', settingsErr);
+          }
+
+          storeDocRef = db.collection('ks_meats').doc('store_display');
+
+          storeDocRef.onSnapshot(
+            function (docSnap) {
+              try {
+                if (!docSnap.exists) {
+                  // Auto-seed cloud document on first connect
+                  hasInitialSnapshot = true;
+                  pushStateToCloud(false);
+                  return;
+                }
+
+                const remoteData = docSnap.data();
+                setSyncStatus('live');
+                markLastSynced(remoteData.updatedAt || Date.now());
+
+                const isOwnEcho = Boolean(remoteData.updatedAt && remoteData.updatedAt === lastLocalWriteTs);
+                state = mergeWithDefaults(remoteData);
+                saveLocalCache();
+                renderAll();
+
+                if (!adminModal.classList.contains('hidden') && !isOwnEcho) {
+                  populateAdminUI();
+                }
+                if (hasInitialSnapshot && !isOwnEcho) {
+                  showToast('Prices Updated Live');
+                }
+                hasInitialSnapshot = true;
+              } catch (snapHandlerErr) {
+                console.error('Snapshot handler error:', snapHandlerErr);
               }
-            } catch(err) {
-              const messages = {
-                'auth/email-already-in-use':'This email already has a store account. Please log in.',
-                'auth/invalid-email':'Enter a valid email address.',
-                'auth/weak-password':'Password must contain at least 6 characters.',
-                'auth/user-not-found':'No account found. Create a store account first.',
-                'auth/wrong-password':'Incorrect email or password.',
-                'auth/invalid-credential':'Incorrect email or password.',
-                'auth/too-many-requests':'Too many attempts. Please try again later.'
-              };
-              error.textContent = messages[err.code] || err.message || 'Login failed.';
-            } finally {
-              button.disabled = false;
-              button.textContent = authMode === 'signup' ? 'Create Store Account' : 'Login to Store';
+            },
+            function (err) {
+              console.error('Firestore onSnapshot error:', err);
+              setSyncStatus(classifyFirebaseError(err), err);
             }
-          });
-          document.getElementById('btnStoreLogout').addEventListener('click', async function() {
-            if (auth && auth.currentUser && confirm('Log out of this store account?')) {
-              if (unsubscribeStoreSnapshot) { unsubscribeStoreSnapshot(); unsubscribeStoreSnapshot = null; }
-              await auth.signOut();
-            }
-          });
-          setAuthMode('signin');
-        } catch(err) {
-          console.error('Firebase initialization error:', err);
+          );
+        } catch (err) {
+          console.error('initFirebaseSync error:', err);
           setSyncStatus(classifyFirebaseError(err), err);
-          showAuthModal(err.message || 'Firebase initialization failed.');
         }
       }
 
